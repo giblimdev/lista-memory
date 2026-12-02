@@ -14,7 +14,7 @@ role:            Source de vérité unique de la navigation globale de
                  NavItem, et expose NAV_MODULES ainsi que les helpers
                  getNavItemByPath et filterNavForRole. Chaque module peut
                  porter un requiresPlatformRole optionnel : s'il est
-                 présent, le module n'est visible que si l'utilisateur a
+                 présent, le module n'est visible que si l'utilisateur a 
                  ce rôle plateforme (ou supérieur). Le filtrage est
                  appliqué côté client par AppSidebar ; la sécurité réelle
                  sera ajoutée côté serveur via layout.tsx quand Better

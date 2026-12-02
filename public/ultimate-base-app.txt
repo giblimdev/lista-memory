@@ -146,3 +146,22 @@ je veux pour voir persister en db un recette et aussi exporter importer/ exporte
  et aussi data/reciep/ingredients.json (liste des ingrediant par category). 
  je vais aussi utiliser  data/reciep/allergens.json. cree les json. avec des exemples. 
  et cree les script utililes pour avoir une app fonctionnelle. 
+
+
+ lib/
+  validations/memory.ts
+  memory/actions.ts
+  memory/serialize-memories.ts
+components/memory/
+  MemoryForm.tsx
+  MemoryCard.tsx
+  DeleteMemoryButton.tsx
+  RestoreMemoryButton.tsx
+  HardDeleteMemoryButton.tsx
+  MemoryImportExport.tsx
+app/(app)/business/memory/
+  page.tsx           ← remplace la présentation
+  new/page.tsx
+  [id]/page.tsx
+  [id]/edit/page.tsx
+  trash/page.tsx

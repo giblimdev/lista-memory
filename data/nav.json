@@ -125,6 +125,12 @@
       "status": "ready"
     },
     {
+      "label": "Memory",
+      "href": "/business/memory",
+      "icon": "Building2",
+      "status": "ready"
+    },
+    {
       "label": "Nouveau workspace",
       "href": "/business/workspace/new",
       "icon": "Building2",
@@ -136,7 +142,7 @@
       "icon": "Building2",
       "status": "planned"
     },
-      {
+    {
         "label": "Recettes",
         "href": "/business/reciepe",
         "icon": "Briefcase",
