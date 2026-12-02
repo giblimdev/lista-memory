@@ -5,19 +5,18 @@ projectId:       <UltimateBaseApp>
 type:            page
 generic:         false
 
-role:            Page d'accueil / guide de développement animée. Affiche la feuille
-                 de route complète du projet Ultimate Base App : les 4 modules
-                 (A. App socle, B. Scrum, C. Genesis, D. Business App), leurs
-                 fonctionnalités, l'ordre de développement en 10 étapes, et les
-                 informations techniques. Utilise Framer Motion (package "motion")
-                 pour les animations d'entrée, de survol et de progression.
-                 Les liens de navigation utilisent buttonVariants sur <Link>
-                 (pas de render/nativeButton Base UI).
+role:            Page d'accueil / guide de développement animée. Affiche la
+                 feuille de route du projet Ultimate Base App : les 4 modules
+                 (App socle, Scrum, Genesis, Business), leurs fonctionnalités
+                 (dont Listes de courses et Nav Editor marquées NEW), l'ordre
+                 de développement en 10 étapes avec progression réelle, et les
+                 informations techniques. Framer Motion pour les animations.
+                 Les liens de navigation utilisent buttonVariants sur <Link>.
 
 flow:            Home() → MotionConfig (reducedMotion) → header animé →
-                 carte de progression globale (barre animée) → grille des 4 modules
-                 (cards animées au scroll) → timeline des 10 étapes (stagger) →
-                 grille infos techniques → ferme MotionConfig.
+                 carte progression globale (moyenne pondérée + étapes finies) →
+                 grille des 4 modules → timeline des 10 étapes → grille infos
+                 techniques.
 
 ecosystem:       GuideDev = [
                    "@/app/globals.css",
@@ -41,7 +40,8 @@ imports:         ["next/link", "motion/react", "@/components/ui/card",
 exports:         ["default Home"]
 useBy:           []
 
-userStories:     ["*en tant que développeur je veux une page qui me guide dans le développement du projet"]
+userStories:     ["*en tant que développeur je veux une page qui reflète
+                   l'état réel du développement du projet"]
 status:          wip
 pathChecked:     ✘false
 metaDataChecked: ✘false
@@ -94,6 +94,7 @@ import {
   Terminal,
   FileCode2,
   Sparkles,
+  ShoppingCart,
 } from "lucide-react";
 
 /* ─────────────────────────────────────────────
@@ -103,6 +104,7 @@ type ModuleItem = {
   title: string;
   description: string;
   icon: React.ReactNode;
+  isNew?: boolean;
 };
 
 type Module = {
@@ -123,6 +125,7 @@ type Step = {
   description: string;
   details: string[];
   href?: string;
+  /** 0–100 : avancement réel de l'étape (moyenne pondérée globale) */
   progress: number;
 };
 
@@ -281,6 +284,13 @@ const MODULES: Module[] = [
         icon: <Copy className="h-4 w-4" />,
       },
       {
+        title: "Nav Editor",
+        description:
+          "Éditeur visuel de la navigation : scanne app/, choisit les routes, régénère nav.json + nav.ts.",
+        icon: <ListChecks className="h-4 w-4" />,
+        isNew: true,
+      },
+      {
         title: "Header Checker",
         description: "Vérification des en-têtes de fichiers.",
         icon: <ScanLine className="h-4 w-4" />,
@@ -328,8 +338,22 @@ const MODULES: Module[] = [
         icon: <Database className="h-4 w-4" />,
       },
       {
-        title: "Définition métier du tenant",
-        description: "Restaurant, école, agence… données et réglages propres.",
+        title: "Listes de courses (Memory)",
+        description:
+          "CRUD complet : titre, description, items JSON, import/export, corbeille.",
+        icon: <ShoppingCart className="h-4 w-4" />,
+        isNew: true,
+      },
+      {
+        title: "Recettes & Ingrédients",
+        description:
+          "CRUD complet : liste, détail, édition, corbeille, import/export JSON.",
+        icon: <BookOpen className="h-4 w-4" />,
+      },
+      {
+        title: "Workspaces",
+        description:
+          "CRUD complet : espaces de travail, équipes, import/export, corbeille.",
         icon: <Building2 className="h-4 w-4" />,
       },
       {
@@ -363,7 +387,7 @@ const STEPS: Step[] = [
       "Vérifier que npx tsc --noEmit passe.",
     ],
     href: "/lib/env.ts",
-    progress: 0,
+    progress: 100,
   },
   {
     n: 2,
@@ -379,7 +403,7 @@ const STEPS: Step[] = [
       "Créer app/api/auth/[...all]/route.ts.",
     ],
     href: "/modules/auth/auth.ts",
-    progress: 0,
+    progress: 100,
   },
   {
     n: 3,
@@ -392,7 +416,7 @@ const STEPS: Step[] = [
       "Injecter tenantId dans toutes les requêtes métier.",
     ],
     href: "/modules/tenant/resolver.ts",
-    progress: 0,
+    progress: 90,
   },
   {
     n: 4,
@@ -405,7 +429,7 @@ const STEPS: Step[] = [
       "Créer hooks/use-permissions.ts pour la vérification côté client.",
     ],
     href: "/modules/rbac/guards.ts",
-    progress: 0,
+    progress: 100,
   },
   {
     n: 5,
@@ -421,7 +445,7 @@ const STEPS: Step[] = [
       "Créer components/layout/theme-switcher.tsx et language-switcher.tsx.",
     ],
     href: "/modules/i18n/provider.tsx",
-    progress: 0,
+    progress: 100,
   },
   {
     n: 6,
@@ -434,7 +458,7 @@ const STEPS: Step[] = [
       "Créer modules/profile/service.ts et schema.ts.",
     ],
     href: "/app/(app)/layout.tsx",
-    progress: 0,
+    progress: 100,
   },
   {
     n: 7,
@@ -446,7 +470,7 @@ const STEPS: Step[] = [
       "Brancher chaque page sur son module (theme, rbac, i18n, tenant).",
     ],
     href: "/app/(app)/admin/page.tsx",
-    progress: 0,
+    progress: 50,
   },
   {
     n: 8,
@@ -462,21 +486,23 @@ const STEPS: Step[] = [
       "Brancher les pages d'entrée dans lib/data/nav.ts.",
     ],
     href: "/app/(scrum)/page.tsx",
-    progress: 0,
+    progress: 80,
   },
   {
     n: 9,
     title: "Genesis — outils dev",
     description:
-      "File Selector, File Creator, Prompt Assist, Header Checker, TS Checker, CI/CD, Git.",
+      "File Selector, File Creator, Prompt Assist, Nav Editor, Header Checker, TS Checker, CI/CD, Git.",
     details: [
       "Créer modules/genesis/fs.ts, file-crud.ts, prompts.ts, header-checker.ts, ts-checker.ts, git.ts, cicd.ts.",
+      "Créer modules/genesis/nav-editor/{types,icon-registry,icon-map,scan-routes,generate-nav}.ts(x).",
       "Créer app/(genesis)/layout.tsx et les pages.",
       "Créer components/genesis/file-selector.tsx, file-creator.tsx, prompt-editor.tsx.",
+      "Créer app/(app)/genesis/nav/page.tsx + NavEditor.tsx (éditeur de nav).",
       "Créer app/api/genesis/files/route.ts et git/route.ts.",
     ],
     href: "/app/(genesis)/page.tsx",
-    progress: 0,
+    progress: 80,
   },
   {
     n: 10,
@@ -486,11 +512,13 @@ const STEPS: Step[] = [
     details: [
       "Créer app/business/layout.tsx, page.tsx.",
       "Créer modules/business/config.ts, models.ts, admin.ts, services/.",
+      "CRUD complet : Workspaces, Recettes, Ingrédients, Listes de courses (Memory).",
+      "Import/export JSON + corbeille (soft delete) sur chaque entité.",
       "Créer app/business/admin/ (rôles app) et app/business/config/page.tsx.",
       "Définir le tenant métier (restaurant, école, agence…).",
     ],
     href: "/app/business/page.tsx",
-    progress: 0,
+    progress: 90,
   },
 ];
 
@@ -500,12 +528,15 @@ const STEPS: Step[] = [
 export default function Home() {
   const totalSteps = STEPS.length;
   const doneSteps = STEPS.filter((s) => s.progress === 100).length;
-  const globalProgress = Math.round((doneSteps / totalSteps) * 100);
+  /** Moyenne pondérée : plus honnête qu'un simple count de steps à 100 %. */
+  const globalProgress = Math.round(
+    STEPS.reduce((sum, s) => sum + s.progress, 0) / totalSteps,
+  );
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative flex flex-1 flex-col overflow-hidden bg-background">
-        {/* Décor de fond : blobs colorés + grille */}
+        {/* Décor de fond */}
         <div className="pointer-events-none absolute inset-0 -z-10">
           <div className="absolute -top-32 -left-32 h-96 w-96 rounded-full bg-blue-400/20 blur-3xl dark:bg-blue-500/10" />
           <div className="absolute top-1/3 -right-32 h-96 w-96 rounded-full bg-violet-400/20 blur-3xl dark:bg-violet-500/10" />
@@ -564,8 +595,16 @@ export default function Home() {
                   </span>
                   Avancement global
                 </CardTitle>
-                <CardDescription>
-                  {doneSteps} / {totalSteps} étapes terminées
+                <CardDescription className="flex flex-wrap gap-x-3 gap-y-1">
+                  <span>
+                    <strong className="text-foreground">{globalProgress}%</strong>{" "}
+                    du projet (moyenne pondérée)
+                  </span>
+                  <span className="text-muted-foreground/60">·</span>
+                  <span>
+                    <strong className="text-foreground">{doneSteps}</strong> /{" "}
+                    {totalSteps} étapes terminées
+                  </span>
                 </CardDescription>
               </CardHeader>
               <CardContent className="flex flex-col gap-2">
@@ -591,8 +630,15 @@ export default function Home() {
                 Les 4 modules
               </h2>
               <p className="text-sm text-muted-foreground">
-                Chaque module est indépendant et peut être activé/désactivé sans
-                casser les autres.
+                Chaque module est indépendant et peut être activé/désactivé
+                sans casser les autres. Les items marqués{" "}
+                <Badge
+                  variant="secondary"
+                  className="align-middle text-[10px] font-semibold"
+                >
+                  NEW
+                </Badge>{" "}
+                sont récemment livrés.
               </p>
             </div>
 
@@ -638,8 +684,16 @@ export default function Home() {
                                 {item.icon}
                               </span>
                               <div className="flex flex-col">
-                                <span className="font-medium text-foreground">
+                                <span className="flex flex-wrap items-center gap-1.5 font-medium text-foreground">
                                   {item.title}
+                                  {item.isNew ? (
+                                    <Badge
+                                      variant="secondary"
+                                      className="bg-emerald-500/10 text-[10px] font-semibold text-emerald-700 ring-1 ring-emerald-500/20 dark:text-emerald-400"
+                                    >
+                                      NEW
+                                    </Badge>
+                                  ) : null}
                                 </span>
                                 <span className="text-xs text-muted-foreground">
                                   {item.description}
@@ -673,7 +727,8 @@ export default function Home() {
                 Ordre de développement
               </h2>
               <p className="text-sm text-muted-foreground">
-                10 étapes dans l&apos;ordre recommandé pour éviter les blocages.
+                10 étapes dans l&apos;ordre recommandé. La progression reflète
+                l&apos;état réel du code (moyenne pondérée par étape).
               </p>
             </div>
 
@@ -691,14 +746,47 @@ export default function Home() {
                   className="relative"
                 >
                   <Card className="ml-12 border-border/60 bg-card/70 backdrop-blur-sm transition-shadow hover:shadow-md sm:ml-14">
-                    <div className="absolute top-5 -left-12 flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-foreground to-foreground/70 text-sm font-semibold text-background shadow-md ring-4 ring-background sm:-left-14">
-                      {step.n}
+                    <div
+                      className={cn(
+                        "absolute top-5 -left-12 flex h-10 w-10 items-center justify-center rounded-full text-sm font-semibold shadow-md ring-4 ring-background sm:-left-14",
+                        step.progress === 100
+                          ? "bg-gradient-to-br from-emerald-500 to-teal-500 text-white"
+                          : "bg-gradient-to-br from-foreground to-foreground/70 text-background",
+                      )}
+                    >
+                      {step.progress === 100 ? (
+                        <CheckSquare className="h-4 w-4" />
+                      ) : (
+                        step.n
+                      )}
                     </div>
                     <CardHeader>
                       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                         <div className="flex flex-col">
-                          <CardTitle className="text-base">
+                          <CardTitle className="flex flex-wrap items-center gap-2 text-base">
                             {step.title}
+                            {step.progress === 100 ? (
+                              <Badge
+                                variant="secondary"
+                                className="bg-emerald-500/10 text-[10px] font-semibold text-emerald-700 ring-1 ring-emerald-500/20 dark:text-emerald-400"
+                              >
+                                Terminé
+                              </Badge>
+                            ) : step.progress >= 50 ? (
+                              <Badge
+                                variant="secondary"
+                                className="bg-amber-500/10 text-[10px] font-semibold text-amber-700 ring-1 ring-amber-500/20 dark:text-amber-400"
+                              >
+                                En cours
+                              </Badge>
+                            ) : (
+                              <Badge
+                                variant="outline"
+                                className="text-[10px] font-semibold"
+                              >
+                                À faire
+                              </Badge>
+                            )}
                           </CardTitle>
                           <CardDescription>{step.description}</CardDescription>
                         </div>
@@ -731,7 +819,12 @@ export default function Home() {
                       <div className="flex items-center gap-2">
                         <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
                           <motion.div
-                            className="h-full rounded-full bg-gradient-to-r from-blue-500 to-violet-500"
+                            className={cn(
+                              "h-full rounded-full",
+                              step.progress === 100
+                                ? "bg-gradient-to-r from-emerald-500 to-teal-500"
+                                : "bg-gradient-to-r from-blue-500 to-violet-500",
+                            )}
                             initial={{ width: 0 }}
                             whileInView={{ width: `${step.progress}%` }}
                             viewport={{ once: true }}
