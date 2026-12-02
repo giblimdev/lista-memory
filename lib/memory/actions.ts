@@ -5,9 +5,8 @@ projectId:       <UltimateBaseApp>
 type:            helper
 generic:         false
 
-role:            Server actions CRUD pour Memory : create, update,
-                 softDelete, restore, hardDelete, import, toggleItem.
-                 Toutes les actions revalident /business/memory.
+role:            Server actions CRUD pour Memory. Toutes les fonctions
+                 exportées sont async (règle "use server" Next.js).
 flow:            createMemory → updateMemory → softDeleteMemory →
                  restoreMemory → hardDeleteMemory → importMemories →
                  toggleMemoryItem
@@ -39,7 +38,6 @@ import { prisma } from "@/lib/db";
 import {
   createMemorySchema,
   updateMemorySchema,
-  memoryContentSchema,
   type MemoryContentInput,
 } from "@/lib/validations/memory";
 
@@ -185,6 +183,3 @@ export async function importMemories(json: ImportPayload) {
   revalidatePath(LIST_PATH);
   return { ok: true as const, imported };
 }
-
-/* ---------- helper public ---------- */
-export { memoryContentSchema };

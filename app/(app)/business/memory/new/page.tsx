@@ -7,7 +7,6 @@ generic:         false
 
 role:            Page de création d'une liste. Rend MemoryForm mode create.
 flow:            NewMemoryPage → <Suspense> → NewMemoryContent
-                 (await connection() → header → MemoryForm create)
 ecosystem:       Memory = ["title", "description", "saveMemory"]
 relatedFiles:    ["@/components/memory/MemoryForm.tsx"]
 imports:         ["react", "next/server", "@/components/memory/MemoryForm"]

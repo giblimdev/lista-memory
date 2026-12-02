@@ -5,8 +5,8 @@ projectId:       <UltimateBaseApp>
 type:            component
 generic:         false
 
-role:            Carte d'affichage d'une liste. Titre, description, compteur
-                 d'items, progression cochée. Actions slot en prop.
+role:            Carte d'affichage d'une liste. Titre, description,
+                 compteur d'items, progression cochée, slot actions.
 flow:            MemoryCard(props) → Link détail + actions
 ecosystem:       Memory = ["title", "description", "saveMemory"]
 relatedFiles:    ["@/components/ui/card", "@/lib/validations/memory"]
@@ -57,7 +57,10 @@ export function MemoryCard({
       <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
         <div className="min-w-0">
           <CardTitle className="truncate text-base">
-            <Link href={href ?? `/business/memory/${id}`} className="hover:underline">
+            <Link
+              href={href ?? `/business/memory/${id}`}
+              className="hover:underline"
+            >
               {title}
             </Link>
           </CardTitle>

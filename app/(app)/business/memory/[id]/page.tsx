@@ -5,21 +5,17 @@ projectId:       <UltimateBaseApp>
 type:            page
 generic:         false
 
-role:            Page détail d'une liste. Affiche titre, description, items
-                 avec checkbox (toggleMemoryItem). Liens Éditer / Retour.
+role:            Page détail d'une liste. Affiche titre, description, items.
+                 Liens Éditer / Retour.
 flow:            MemoryDetailPage → <Suspense> → MemoryDetailContent
-                 (await params → connection() → findUnique → notFound()
-                  → rendu lecture + toggle)
 ecosystem:       Memory = ["title", "description", "saveMemory", "deletedAt"]
-relatedFiles:    ["@/lib/db", "@/components/ui/*", "@/lib/memory/actions"]
+relatedFiles:    ["@/lib/db", "@/components/ui/*"]
 imports:         ["react", "next/server", "next/link", "next/navigation",
-                  "@/lib/db", "@/components/ui/card", "@/components/ui/badge",
-                  "@/components/ui/button", "@/lib/validations/memory",
-                  "@/lib/memory/actions"]
+                  "@/lib/db", "@/components/ui/*", "@/lib/validations/memory"]
 exports:         ["default MemoryDetailPage"]
 useBy:           []
 
-userStories:     ["*en tant que je veux consulter une liste et cocher les articles"]
+userStories:     ["*en tant que je veux consulter une liste"]
 status:          wip
 pathChecked:     ✘false
 metaDataChecked: ✘false
@@ -111,10 +107,7 @@ async function MemoryDetailContent({ params }: PageProps) {
           ) : (
             <ul className="flex flex-col gap-1.5">
               {content.items.map((it) => (
-                <li
-                  key={it.id}
-                  className="flex items-center gap-2 text-sm"
-                >
+                <li key={it.id} className="flex items-center gap-2 text-sm">
                   <input
                     type="checkbox"
                     defaultChecked={it.checked}
@@ -144,9 +137,6 @@ async function MemoryDetailContent({ params }: PageProps) {
               ))}
             </ul>
           )}
-          <p className="mt-4 text-xs text-muted-foreground">
-            La coche interactive se fait depuis le formulaire d&apos;édition.
-          </p>
         </CardContent>
       </Card>
     </>

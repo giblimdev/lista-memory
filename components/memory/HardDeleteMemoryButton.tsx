@@ -5,7 +5,7 @@ projectId:       <UltimateBaseApp>
 type:            component
 generic:         false
 
-role:            Bouton suppression définitive (prisma.delete). Confirmation.
+role:            Bouton suppression définitive. Confirmation irréversible.
 flow:            click → hardDeleteMemory(id)
 ecosystem:       Memory = ["deletedAt"]
 relatedFiles:    ["@/lib/memory/actions", "@/components/ui/button"]

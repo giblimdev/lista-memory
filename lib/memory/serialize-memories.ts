@@ -6,8 +6,7 @@ type:            helper
 generic:         false
 
 role:            Sérialise les mémoires actives en JSON d'import/export.
-                 Le JSON exporté peut être réimporté via importMemories.
-flow:            serializeMemoriesToImportJson(memories) → { version, exportedAt, count, items[] }
+flow:            serializeMemoriesToImportJson(memories) → MemoryImportFile
 ecosystem:       Memory = ["id", "title", "description", "saveMemory"]
 relatedFiles:    ["@/lib/validations/memory"]
 imports:         ["@/lib/validations/memory"]

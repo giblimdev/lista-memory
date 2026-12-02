@@ -6,13 +6,12 @@ type:            component
 generic:         false
 
 role:            Formulaire de création/édition d'une liste. Éditeur d'items
-                 dynamique (ajout, suppression, coche). Titre et description
-                 sont des inputs standards.
-flow:            MemoryForm(props) → inputs titre/description → éditeur items
-                 → submit (createMemory | updateMemory)
+                 dynamique. Gestion d'erreur visible (log + setError).
+flow:            MemoryForm(props) → inputs titre/description → éditeur
+                 items → submit (createMemory | updateMemory)
 ecosystem:       Memory = ["title", "description", "saveMemory"]
 relatedFiles:    ["@/lib/validations/memory", "@/lib/memory/actions"]
-imports:         ["react", "next/navigation", "@/components/ui/*",
+imports:         ["react", "@/components/ui/*",
                   "@/lib/validations/memory", "@/lib/memory/actions"]
 exports:         ["MemoryForm"]
 useBy:           ["@/app/(app)/business/memory/new/page.tsx",
@@ -96,11 +95,23 @@ export function MemoryForm(props: CreateProps | EditProps) {
     try {
       const res = isEdit ? await updateMemory(fd) : await createMemory(fd);
       if (res && "ok" in res && !res.ok) {
-        setError("Formulaire invalide — vérifiez les champs.");
+        setError("Formulaire invalide — vérifie le titre et les articles.");
+        setSubmitting(false);
+        return;
       }
-    } catch {
-      // redirect() lance une exception contrôlée par Next, on la laisse passer
-    } finally {
+      // Succès → redirect() côté serveur. On ne fait rien de plus.
+    } catch (err: unknown) {
+      // Next.js utilise une exception spéciale pour les redirects.
+      const digest = (err as { digest?: string })?.digest;
+      if (typeof digest === "string" && digest.startsWith("NEXT_REDIRECT")) {
+        return; // on laisse Next rediriger
+      }
+      console.error("[MemoryForm] submit failed", err);
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Erreur inconnue — regarde la console du serveur.",
+      );
       setSubmitting(false);
     }
   }

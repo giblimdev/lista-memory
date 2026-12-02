@@ -147,21 +147,34 @@ je veux pour voir persister en db un recette et aussi exporter importer/ exporte
  je vais aussi utiliser  data/reciep/allergens.json. cree les json. avec des exemples. 
  et cree les script utililes pour avoir une app fonctionnelle. 
 
+éditeur de navigation dans Genesis, accessible à /genesis/nav, qui :
 
- lib/
-  validations/memory.ts
-  memory/actions.ts
-  memory/serialize-memories.ts
-components/memory/
-  MemoryForm.tsx
-  MemoryCard.tsx
-  DeleteMemoryButton.tsx
-  RestoreMemoryButton.tsx
-  HardDeleteMemoryButton.tsx
-  MemoryImportExport.tsx
-app/(app)/business/memory/
-  page.tsx           ← remplace la présentation
-  new/page.tsx
-  [id]/page.tsx
-  [id]/edit/page.tsx
-  trash/page.tsx
+Scanne automatiquement le dossier app/ et affiche toutes les pages existantes (ex. app/(app)/business/memory/page.tsx → route /business/memory)
+
+Te laisse choisir quelles routes inclure dans la nav (cases à cocher)
+
+Te laisse choisir une icône Lucide par item (select)
+
+Te laisse choisir dans quel module chaque item va (select — ou créer un nouveau module)
+
+Écrit automatiquement data/nav.json et data/nav.ts (qui se régénère avec les bons imports)
+
+Contraintes techniques respectées :
+
+nav.ts ne peut pas être "juste" éditable (helpers + imports) → on le régénère à partir de nav.json + un template invariant pour les helpers
+
+Sécurité : on whitelist les icônes, on valide avec Zod, et on n'écrit que data/nav.json et data/nav.ts (rien d'autre, jamais)
+
+Backup : nav.json.bak créé avant chaque écriture
+
+Architecture (6 fichiers)
+text
+lib/genesis/nav-editor/
+  icon-registry.ts       ← liste des icônes autorisées (source de vérité)
+  types.ts               ← types partagés + schémas Zod
+  scan-routes.ts         ← scanner les pages Next.js (server-only)
+  generate-nav.ts        ← génération nav.json + nav.ts (server-only)
+app/(app)/genesis/nav/
+  page.tsx               ← page (Suspense + connection)
+  NavEditor.tsx          ← composant client
+  actions.ts             ← server actions (scan + save)

@@ -84,7 +84,13 @@
         "icon": "FileCode2",
         "status": "ready"
       },
-      {
+     {
+  "label": "Nav Editor",
+  "href": "/genesis/nav",
+  "icon": "ListTodo",
+  "status": "ready"
+},
+ {
         "label": "History",
         "href": "/genesis/history",
         "icon": "History",
@@ -109,7 +115,7 @@
         "status": "planned"
       }
     ]
-  },
+  }, 
   {
     "id": "business",
     "code": "D",

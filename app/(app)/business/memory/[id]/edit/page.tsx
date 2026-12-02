@@ -8,8 +8,6 @@ generic:         false
 role:            Page d'édition d'une liste. Charge Memory + items, rend
                  MemoryForm mode edit.
 flow:            EditMemoryPage → <Suspense> → EditMemoryContent
-                 (await params → connection() → findUnique → notFound()
-                  → MemoryForm mode edit)
 ecosystem:       Memory = ["title", "description", "saveMemory", "deletedAt"]
 relatedFiles:    ["@/lib/db", "@/components/memory/MemoryForm.tsx",
                   "@/lib/validations/memory"]

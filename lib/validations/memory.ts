@@ -5,9 +5,8 @@ projectId:       <UltimateBaseApp>
 type:            helper
 generic:         false
 
-role:            Schémas Zod pour Memory : item (une ligne de liste) et
-                 contenu (tableau d'items). Le titre et la description sont
-                 des colonnes Prisma — pas dans le JSON.
+role:            Schémas Zod pour Memory : item et contenu (tableau d'items).
+                 Le titre et la description sont des colonnes Prisma.
 flow:            memoryItemSchema → memoryContentSchema → createMemorySchema
                  → updateMemorySchema.
 ecosystem:       Memory = ["title", "description", "saveMemory"]

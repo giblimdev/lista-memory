@@ -8,16 +8,12 @@ generic:         false
 role:            Corbeille des listes (deletedAt != null). Actions :
                  restaurer, supprimer définitivement.
 flow:            TrashMemoriesPage → <Suspense> → TrashMemoriesList
-                 (await connection() → findMany where deletedAt != null →
-                  MemoryCard + Restore/HardDelete)
 ecosystem:       Memory = ["title", "description", "saveMemory", "deletedAt"]
 relatedFiles:    ["@/lib/db", "@/components/memory/MemoryCard.tsx",
                   "@/components/memory/RestoreMemoryButton.tsx",
                   "@/components/memory/HardDeleteMemoryButton.tsx"]
 imports:         ["react", "next/server", "@/lib/db", "@/components/ui/card",
-                  "@/components/memory/MemoryCard",
-                  "@/components/memory/RestoreMemoryButton",
-                  "@/components/memory/HardDeleteMemoryButton"]
+                  "@/components/memory/*"]
 exports:         ["default TrashMemoriesPage"]
 useBy:           []
 
